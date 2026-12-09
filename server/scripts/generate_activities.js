@@ -35,7 +35,7 @@ const ACTIVITY_TEMPLATES = [
     title: 'Penggantian Connector RJ45 pada Subbagian Program',
     location: 'Ruang Sub Bagian Program',
     description: 'Pengecekan kabel Ethernet dan penggantian connector RJ45 yang longgar pada PC staf subbagian program.',
-    output: 'Koneksi kabel LAN terhubung 1 Gbps, pengujian ping stabil 0% loss.',
+    output: 'Koneksi kabel LAN terhubung normal dan stabil, pengujian ping 0% packet loss.',
     notes: 'Konektor RJ45 Cat6 diganti baru dan di-crimping ulang.'
   },
   {
@@ -49,7 +49,7 @@ const ACTIVITY_TEMPLATES = [
     title: 'Pengecekan Jaringan WiFi Subbagian Program',
     location: 'Ruang Sub Bagian Program',
     description: 'Pengukuran kekuatan sinyal WiFi (RSSI) dan pengecekan konektivitas access point di area Subbagian Program.',
-    output: 'Sinyal WiFi stabil -55 dBm, kecepatan download 45 Mbps upload 30 Mbps.',
+    output: 'Sinyal WiFi stabil -55 dBm, konektivitas Access Point berjalan lancar.',
     notes: 'Access point beroperasi normal pada frekuensi 5 GHz.'
   },
   {
@@ -65,7 +65,7 @@ const ACTIVITY_TEMPLATES = [
     title: 'Pengecekan Kabel Ethernet Subbagian Umum',
     location: 'Sub Bagian Umum',
     description: 'Pemeriksaan sambungan kabel Ethernet UTP dari panel dinding ke komputer staf subbagian umum.',
-    output: 'Kabel Ethernet terpasang kokoh, link detection 1000 Mbps full-duplex.',
+    output: 'Kabel Ethernet terpasang kokoh, indikator port LAN aktif dan koneksi stabil.',
     notes: 'Kabel patch cord 2 meter diperbarui.'
   },
   {
@@ -139,21 +139,21 @@ const ACTIVITY_TEMPLATES = [
     title: 'Pengecekan Kabel Ethernet Server Utama',
     location: 'Ruang Server Utama',
     description: 'Pemeriksaan kabel patch cord Cat6 antar core switch, router Mikrotik, dan server blade di rak server utama.',
-    output: 'Semua kabel patch cord rapi, link 10Gbps/1Gbps aktif stabil.',
+    output: 'Semua kabel patch cord rapi, seluruh port switch utama berstatus aktif dan stabil.',
     notes: 'Labeling kabel diverifikasi sesuai denah port.'
   },
   {
     title: 'Penggantian Connector RJ45 di Ruang Server',
     location: 'Ruang Server Utama',
     description: 'Penggantian konektor RJ45 pada jalur kabel backup ISP di Ruang Server Utama.',
-    output: 'Failover jalur internet backup berfungsi normal dengan link up 1Gbps.',
+    output: 'Jalur kabel backup di Ruang Server terhubung normal dengan status link aktif.',
     notes: 'Pemeriksaan konektor patch panel selesai.'
   },
   {
     title: 'Konfigurasi Router Board Server',
     location: 'Ruang Server Utama',
-    description: 'Optimasi routing table, firewall mangle, dan queue bandwidth management pada RouterBoard server utama.',
-    output: 'Distribusi bandwidth antar unit kerja seimbang dan stabil.',
+    description: 'Optimasi routing table, firewall, dan manajemen antrean trafik jaringan pada RouterBoard server utama.',
+    output: 'Distribusi koneksi jaringan antar unit kerja seimbang dan stabil.',
     notes: 'CPU load RouterBoard stabil di bawah 30%.'
   },
   {
@@ -168,15 +168,15 @@ const ACTIVITY_TEMPLATES = [
   {
     title: 'Maintenance Jaringan di Ruang Server Lantai 3',
     location: 'Ruang Server Lantai 3',
-    description: 'Pengecekan switch distribution lantai 3, status koneksi FO uplink, dan temperatur rack server lantai 3.',
-    output: 'Uplink antar lantai via fiber optic terhubung stabil 10 Gbps.',
-    notes: 'Lampu indikator SFP transceiver menyala hijau normal.'
+    description: 'Pengecekan switch distribution lantai 3, status koneksi kabel UTP Cat6 uplink, dan temperatur rack server lantai 3.',
+    output: 'Uplink antar lantai melalui kabel UTP Cat6 terhubung aktif dan stabil.',
+    notes: 'Seluruh lampu indikator port switch menyala hijau normal.'
   },
   {
     title: 'Pengujian Konektivitas Server Utama dengan Server Lt.3',
     location: 'Ruang Server Lantai 3',
-    description: 'Uji latency, throughput bandwidth, dan loss packet antara core server lantai 1 dan distribution server lantai 3.',
-    output: 'Latency < 1ms, packet loss 0%, throughput mencapai batas Gigabit.',
+    description: 'Uji latency, kestabilan koneksi, dan packet loss antara server lantai 1 dan switch distribusi lantai 3.',
+    output: 'Latency < 1ms, packet loss 0%, koneksi jaringan lokal antar lantai stabil.',
     notes: 'Koneksi backbone antar lantai sangat baik.'
   },
   {
@@ -206,7 +206,7 @@ const ACTIVITY_TEMPLATES = [
     title: 'Maintenance Jaringan Rack Wallmount Lantai 1',
     location: 'Rack Wallmount Lantai 1',
     description: 'Pengecekan port switch 24-port dan perapihan patch cord di dalam rack wallmount lantai 1.',
-    output: 'Seluruh 20 port yang terpakai berstatus link up 1000 Mbps.',
+    output: 'Seluruh 20 port yang terpakai berstatus aktif dan terhubung normal.',
     notes: 'Kunci rak wallmount diamankan.'
   },
   {
@@ -222,8 +222,8 @@ const ACTIVITY_TEMPLATES = [
     title: 'Penggantian Connector RJ45 di Rack WallMount Lantai 2',
     location: 'Rack Wallmount Lantai 2',
     description: 'Penggantian konektor RJ45 pada kabel uplink switch lantai 2 menuju switch distribusi.',
-    output: 'Link uplink naik dari 100Mbps menjadi 1000Mbps full duplex.',
-    notes: 'Permasalahan link speed teratasi.'
+    output: 'Koneksi uplink switch lantai 2 kembali aktif normal dan stabil.',
+    notes: 'Permasalahan konektor longgar pada kabel uplink teratasi.'
   },
   {
     title: 'Maintenance Switch di Rack Wallmount Lantai 2',
@@ -236,7 +236,7 @@ const ACTIVITY_TEMPLATES = [
     title: 'Pengecekan Kabel Uplink Rack Wallmount Lantai 2',
     location: 'Rack Wallmount Lantai 2',
     description: 'Pemeriksaan redaman kabel data dan pengujian transfer data dari lantai 2 ke core switch.',
-    output: 'Throughput transfer data stabil di atas 900 Mbps.',
+    output: 'Koneksi data dari lantai 2 ke switch utama stabil tanpa putus.',
     notes: 'Koneksi lancar tanpa interupsi.'
   },
 
@@ -288,9 +288,9 @@ const ACTIVITY_TEMPLATES = [
   {
     title: 'Pengecekan Jaringan WiFi Bidang Lalu Lintas',
     location: 'Bidang Lalu Lintas',
-    description: 'Pemeriksaan konektivitas nirkabel dan kecepatan internet di area Bidang Lalu Lintas.',
-    output: 'Kecepatan internet stabil sesuai limitasi bandwidth profil ruangan.',
-    notes: 'Speedtest menunjukkan 50 Mbps download / 30 Mbps upload.'
+    description: 'Pemeriksaan konektivitas nirkabel dan kestabilan jaringan WiFi di area Bidang Lalu Lintas.',
+    output: 'Koneksi WiFi ruangan stabil dan dapat diakses lancar oleh perangkat staf.',
+    notes: 'Pengujian ping ke gateway stabil dengan 0% packet loss.'
   },
 
   // 10. Bidang Angkutan
@@ -342,7 +342,7 @@ const ACTIVITY_TEMPLATES = [
     title: 'Penggantian Connector RJ45 di Bidang Sarana Prasarana',
     location: 'Bidang Sarana Prasarana',
     description: 'Penggantian konektor RJ45 pada PC administrasi sarpras yang pin tembaganya teroksidasi.',
-    output: 'Konektor diganti baru, kecepatan link meningkat menjadi 1 Gbps.',
+    output: 'Konektor diganti baru, koneksi LAN kembali aktif dan stabil.',
     notes: 'Tester kabel menunjukkan konektivitas sempurna.'
   },
 
@@ -382,7 +382,7 @@ const ACTIVITY_TEMPLATES = [
     location: 'Perpustakaan',
     description: 'Pengecekan kualitas sinyal WiFi untuk kenyamanan pengunjung membaca di ruang perpustakaan.',
     output: 'Sinyal WiFi stabil -58 dBm di seluruh sudut ruang baca.',
-    notes: 'Bandwidth dialokasikan cukup untuk browsing edukasi.'
+    notes: 'Access point beroperasi normal dan stabil untuk akses layanan perpustakaan.'
   },
   {
     title: 'Penggantian Connector RJ45 di Ruang Perpustakaan',

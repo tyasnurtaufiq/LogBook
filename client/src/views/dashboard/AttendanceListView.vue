@@ -134,7 +134,7 @@
               <td class="py-2.5 px-4 font-mono" :class="item.overtime_minutes > 0 ? 'text-amber-400' : 'text-slate-600'">
                 {{ item.overtime_minutes > 0 ? `${item.overtime_minutes}m` : '—' }}
               </td>
-              <td class="py-2.5 px-4 text-slate-500 max-w-[160px] truncate" :title="item.notes">{{ item.notes || '—' }}</td>
+              <td class="py-2.5 px-4 text-slate-500 max-w-[160px] truncate" :title="item.status === 'IZIN' ? item.notes : ''">{{ item.status === 'IZIN' ? (item.notes || 'Izin tidak berangkat') : '—' }}</td>
               <td class="py-2.5 px-4 text-right">
                 <div class="flex items-center justify-end gap-1">
                   <button @click="openEditModal(item)" class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-400 hover:bg-indigo-500/10 transition-colors" title="Edit">

@@ -142,7 +142,7 @@ class PdfReportService {
 
       const checkInStr = row.check_in_at ? formatIndonesianTime(row.check_in_at) : '-';
       const checkOutStr = row.check_out_at ? formatIndonesianTime(row.check_out_at) : '-';
-      const noteStr = row.notes ? (row.notes.length > 32 ? row.notes.substring(0, 32) + '...' : row.notes) : '-';
+      const noteStr = row.status === 'IZIN' ? (row.notes ? (row.notes.length > 32 ? row.notes.substring(0, 32) + '...' : row.notes) : 'Izin tidak berangkat') : '-';
 
       doc.fillColor('#0f172a').fontSize(8).font('Helvetica');
       doc.text(String(index + 1), colX.no + 3, y + 8);
@@ -278,7 +278,7 @@ class PdfReportService {
       const dayName = formatIndonesianDate(dateStr).split(',')[0];
       const checkIn = r.check_in_at ? formatIndonesianTime(r.check_in_at) : '';
       const checkOut = r.check_out_at ? formatIndonesianTime(r.check_out_at) : '';
-      const notesClean = (r.notes || '').replace(/"/g, '""');
+      const notesClean = r.status === 'IZIN' ? (r.notes || 'Izin tidak berangkat').replace(/"/g, '""') : '';
 
       let durationStr = '-';
       if (r.check_in_at && r.check_out_at) {
@@ -342,8 +342,8 @@ class PdfReportService {
       const checkInStr = row.check_in_at ? formatIndonesianTime(row.check_in_at) : '—';
       const checkOutStr = row.check_out_at ? formatIndonesianTime(row.check_out_at) : '—';
 
-      const noteStr = row.notes ? row.notes.replace(/^\[Koreksi Manual\]\s*/, '') : '—';
-      const isManualStr = row.is_manual ? ' <small class="text-muted">(Manual)</small>' : '';
+      const noteStr = row.status === 'IZIN' ? (row.notes ? row.notes.replace(/^\[Koreksi Manual\]\s*/, '') : 'Izin tidak berangkat') : '—';
+      const isManualStr = '';
 
       return `
         <tr class="${index % 2 === 1 ? 'even-row' : ''}">

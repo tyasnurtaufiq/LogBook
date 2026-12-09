@@ -10,7 +10,7 @@ const TEMPLATES = [
     title: 'Pengecekan Kabel Ethernet Subbagian Program',
     location: 'Ruang Sub Bagian Program',
     description: 'Pemeriksaan konektivitas kabel UTP Cat6 dan port switch pada meja kerja Subbagian Program.',
-    output: 'Seluruh titik jaringan Ethernet Subbagian Program terhubung 1 Gbps dengan ping stabil.',
+    output: 'Seluruh titik jaringan Ethernet Subbagian Program terhubung normal dengan ping stabil.',
     notes: 'Labeling ulang patch cord pada faceplate dinding.'
   },
   {
@@ -23,7 +23,7 @@ const TEMPLATES = [
   {
     title: 'Maintenance Jaringan WiFi Subbagian Keuangan',
     location: 'Ruang Sub Bagian Keuangan',
-    description: 'Pengecekan kualitas sinyal Access Point, restart perangkat AP, dan pengecekan bandwidth di ruang Subbagian Keuangan.',
+    description: 'Pengecekan kualitas sinyal Access Point, restart perangkat AP, dan pengecekan kestabilan jaringan di ruang Subbagian Keuangan.',
     output: 'Koneksi WiFi dan LAN untuk akses aplikasi keuangan berjalan lancar.',
     notes: 'Channel WiFi disesuaikan agar bebas interferensi.'
   },
@@ -32,7 +32,7 @@ const TEMPLATES = [
     location: 'Ruang Rapat',
     description: 'Pengecekan kekuatan sinyal WiFi, perapian kabel LAN/HDMI meja rapat, dan uji coba koneksi video conference di Ruang Rapat.',
     output: 'Jaringan internet dan WiFi Ruang Rapat siap digunakan untuk agenda rapat daring maupun luring.',
-    notes: 'Kecepatan download 50 Mbps, upload 35 Mbps, latency 12 ms.'
+    notes: 'Pengujian ping stabil dengan latency 12 ms dan 0% packet loss.'
   },
   {
     title: 'Instalasi & Pengecekan Jaringan Aula',
@@ -66,7 +66,7 @@ const TEMPLATES = [
     title: 'Penggantian Connector RJ45 di Bidang Angkutan',
     location: 'Bidang Angkutan',
     description: 'Perbaikan kabel LAN meja pelayanan Bidang Angkutan dengan melakukan crimping ulang konektor RJ45 yang longgar.',
-    output: 'Koneksi PC staf Bidang Angkutan kembali tersambung pada link speed 1 Gbps.',
+    output: 'Koneksi PC staf Bidang Angkutan kembali tersambung normal dan stabil.',
     notes: 'Pengujian ping gateway 0% packet loss.'
   },
   {
@@ -86,7 +86,7 @@ const TEMPLATES = [
   {
     title: 'Maintenance Jaringan Ruang Kepala Bidang Sarpras',
     location: 'Ruang Kepala Bidang Sarpras',
-    description: 'Pengecekan kabel Ethernet, pengujian kecepatan akses internet, dan pengecekan konektivitas WiFi Ruang Kepala Bidang Sarpras.',
+    description: 'Pengecekan kabel Ethernet, pengujian kestabilan koneksi, dan pengecekan konektivitas WiFi Ruang Kepala Bidang Sarpras.',
     output: 'Koneksi internet dan intranet di Ruang Kepala Bidang Sarpras stabil.',
     notes: 'Pengujian koneksi printer jaringan juga berjalan normal.'
   },
@@ -137,7 +137,7 @@ const TEMPLATES = [
     location: 'Ruang Rapat',
     description: 'Pengecekan konektivitas Access Point dan kabel jaringan pendukung kegiatan presentasi di Ruang Rapat dan Aula.',
     output: 'Jaringan nirkabel dan kabel siap mendukung kegiatan rapat skala besar.',
-    notes: 'Bandwidth test stabil di atas 45 Mbps.'
+    notes: 'Pengujian kestabilan koneksi WiFi dan LAN berjalan normal tanpa putus.'
   },
   {
     title: 'Monitoring & Pengecekan Jaringan Bidang DalOps dan Angkutan',
