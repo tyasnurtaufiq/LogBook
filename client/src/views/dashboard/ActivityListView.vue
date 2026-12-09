@@ -429,6 +429,13 @@
               <option value="Bidang Angkutan" />
               <option value="Bidang Sarana Prasarana" />
               <option value="Balai PTPAR" />
+              <option value="Ruang Kepala Balai PTPAR" />
+              <option value="Ruang Kepala Bidang DalOps" />
+              <option value="Ruang Kepala Bidang Angkutan" />
+              <option value="Ruang Kepala Bidang Lalu Lintas" />
+              <option value="Ruang Kepala Bidang Sarpras" />
+              <option value="Ruang Rapat" />
+              <option value="Aula" />
               <option value="Perpustakaan" />
             </datalist>
           </div>
