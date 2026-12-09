@@ -101,7 +101,7 @@
           <input
             v-model="notes"
             type="text"
-            placeholder="Catatan opsional..."
+            placeholder="Catatan / alasan izin (opsional)..."
             class="w-full px-4 py-2.5 rounded-xl bg-white/[0.03] border border-slate-700/40 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/40 transition-all duration-200"
           />
 
@@ -120,7 +120,7 @@
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
               <svg v-else class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
-              <span>{{ isLocating && activeAction === 'in' ? 'Mendeteksi GPS...' : (attendanceStore.overview?.can_check_in ? 'Absen Datang' : 'Sudah Masuk') }}</span>
+              <span>{{ isLocating && activeAction === 'in' ? 'Mendeteksi GPS...' : (attendanceStore.overview?.can_check_in ? 'Absen Datang' : (attendanceStore.overview?.today_attendance?.status === 'IZIN' ? 'Sedang Izin' : 'Sudah Masuk')) }}</span>
             </button>
 
             <button
@@ -136,11 +136,25 @@
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
               <svg v-else class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-              <span>{{ isLocating && activeAction === 'out' ? 'Mendeteksi GPS...' : (attendanceStore.overview?.can_check_out ? 'Absen Pulang' : 'Sudah Pulang') }}</span>
+              <span>{{ isLocating && activeAction === 'out' ? 'Mendeteksi GPS...' : (attendanceStore.overview?.can_check_out ? 'Absen Pulang' : (attendanceStore.overview?.today_attendance?.status === 'IZIN' ? 'Sedang Izin' : 'Sudah Pulang')) }}</span>
             </button>
           </div>
 
           <!-- Geofence Warning -->
+          <!-- Izin Option Button -->
+          <button
+            @click="handleIzin"
+            :disabled="!attendanceStore.overview?.can_izin || attendanceStore.actionLoading || isLocating"
+            class="w-full py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition-all duration-300"
+            :class="attendanceStore.overview?.can_izin
+              ? 'bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30 active:scale-[0.98]'
+              : 'bg-slate-800/30 text-slate-600 cursor-not-allowed border border-slate-700/20'"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>{{ attendanceStore.overview?.today_attendance?.status === 'IZIN' ? 'Hari Ini Tercatat Izin' : 'Izin Tidak Berangkat Hari Ini' }}</span>
+          </button>
           <div v-if="attendanceStore.overview?.location_config?.enabled"
                class="flex items-center gap-2 text-[11px] text-amber-400 bg-amber-500/10 border border-amber-500/20 px-3 py-2 rounded-lg">
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -216,8 +230,11 @@
                   <svg class="w-4 h-4" :class="confirmation.action === 'CHECK_IN' ? 'text-emerald-400' : 'text-indigo-400'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                   {{ confirmation.message }}
                 </p>
-                <p class="text-xs text-slate-400">
+                <p v-if="confirmation.recorded_time" class="text-xs text-slate-400">
                   Tercatat pukul <span class="font-mono font-semibold text-slate-300">{{ confirmation.recorded_time }} WIB</span>
+                </p>
+                <p v-else class="text-xs text-slate-400">
+                  Tanggal: <span class="font-mono font-semibold text-slate-300">{{ confirmation.recorded_date }}</span>
                 </p>
                 <p v-if="confirmation.overtime_minutes > 0" class="text-xs text-amber-400 font-semibold">
                   Lembur: {{ confirmation.overtime_formatted }}
@@ -380,7 +397,8 @@ const summaryStats = ref({
 const filterTabs = [
   { id: 'all', label: 'Semua' },
   { id: 'late', label: 'Terlambat' },
-  { id: 'overtime', label: 'Lembur' }
+  { id: 'overtime', label: 'Lembur' },
+  { id: 'izin', label: 'Izin' }
 ];
 
 const todayDateFormatted = computed(() => {
@@ -414,6 +432,8 @@ const filteredAttendances = computed(() => {
     list = list.filter((r) => r.status === 'TERLAMBAT' || r.late_minutes > 0);
   } else if (currentTab.value === 'overtime') {
     list = list.filter((r) => r.overtime_minutes > 0 || r.status === 'LEMBUR');
+  } else if (currentTab.value === 'izin') {
+    list = list.filter((r) => r.status === 'IZIN');
   }
   return list;
 });
@@ -557,6 +577,21 @@ const handleCheckOut = async () => {
   }
 };
 
+const handleIzin = async () => {
+  const res = await attendanceStore.markIzin({
+    notes: notes.value.trim() || null
+  });
+
+  if (res.success) {
+    confirmation.value = res.data.confirmation;
+    toastStore.success(res.data.confirmation.message);
+    notes.value = '';
+    await refreshData();
+  } else {
+    toastStore.error(res.message);
+  }
+};
+
 const refreshData = async () => {
   const fetchTodayActivities = async () => {
     try {
@@ -618,6 +653,7 @@ const formatStatusLabel = (status) => {
     case 'PULANG_CEPAT': return 'Pulang Cepat';
     case 'LEMBUR': return 'Lembur';
     case 'HARI_LIBUR': return 'Libur';
+    case 'IZIN': return 'Izin';
     default: return status || '—';
   }
 };
@@ -629,6 +665,7 @@ const getStatusBadgeClass = (status) => {
     case 'PULANG_CEPAT': return 'badge-pulang-cepat';
     case 'LEMBUR': return 'badge-lembur';
     case 'HARI_LIBUR': return 'badge-libur';
+    case 'IZIN': return 'badge-izin';
     default: return 'bg-slate-800/40 text-slate-400 border border-slate-700/30';
   }
 };

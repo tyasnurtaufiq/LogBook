@@ -38,8 +38,10 @@ class AttendanceService {
     const officeLocation = await SettingRepository.getByKey('office_location');
     const companyInfo = await SettingRepository.getByKey('company_info');
 
-    const canCheckIn = !todayAttendance || !todayAttendance.check_in_at;
-    const canCheckOut = Boolean(todayAttendance && todayAttendance.check_in_at && !todayAttendance.check_out_at);
+    const isIzinToday = todayAttendance?.status === 'IZIN';
+    const canCheckIn = !todayAttendance || (!todayAttendance.check_in_at && !isIzinToday);
+    const canCheckOut = Boolean(todayAttendance && todayAttendance.check_in_at && !todayAttendance.check_out_at && !isIzinToday);
+    const canIzin = !todayAttendance;
 
     return {
       server_time: now.toISO(),
@@ -51,6 +53,7 @@ class AttendanceService {
       company_info: companyInfo || null,
       can_check_in: canCheckIn,
       can_check_out: canCheckOut,
+      can_izin: canIzin,
       today_attendance: todayAttendance,
       recent_history: history,
       location_config: {
@@ -89,6 +92,11 @@ class AttendanceService {
     return db.transaction(async (trx) => {
       // Find today's attendance for update
       const existing = await AttendanceRepository.findByUserAndDate(user.id, todayStr, trx);
+      if (existing && existing.status === 'IZIN') {
+        const err = new Error('Hari ini Anda sudah tercatat dengan status Izin.');
+        err.statusCode = 400;
+        throw err;
+      }
       if (existing && existing.check_in_at) {
         const err = new Error(`Anda sudah melakukan Absen Datang hari ini pada pukul ${formatIndonesianTime(existing.check_in_at)} WIB.`);
         err.statusCode = 400;
@@ -291,9 +299,74 @@ class AttendanceService {
   }
 
   /**
-   * Admin Manual Create (Lupa absen)
+   * Perform Mark Izin (Izin Tidak Masuk Kerja)
    */
-  static async createManual({ userId, adminId, workDate, checkInTime, checkOutTime, notes, ipAddress = null }) {
+  static async markIzin({ userId = null, notes = null, ipAddress = null }) {
+    const user = await this.getTargetUser(userId);
+    const now = getNow();
+    const todayStr = formatDate(now);
+
+    return db.transaction(async (trx) => {
+      const existing = await AttendanceRepository.findByUserAndDate(user.id, todayStr, trx);
+      if (existing) {
+        const msg = existing.status === 'IZIN'
+          ? 'Anda sudah tercatat Izin pada hari ini.'
+          : 'Anda sudah memiliki catatan presensi hari ini.';
+        const err = new Error(msg);
+        err.statusCode = 400;
+        throw err;
+      }
+
+      const cleanNotes = notes && notes.trim() ? notes.trim() : 'Izin tidak berangkat';
+      const attendance = await AttendanceRepository.create(
+        {
+          user_id: user.id,
+          work_date: todayStr,
+          check_in_at: null,
+          check_out_at: null,
+          status: 'IZIN',
+          late_minutes: 0,
+          overtime_minutes: 0,
+          notes: cleanNotes,
+          is_manual: false
+        },
+        trx
+      );
+
+      await AuditLogRepository.create(
+        {
+          userId: user.id,
+          action: 'IZIN',
+          entity: 'ATTENDANCE',
+          entityId: attendance.id,
+          oldValues: null,
+          newValues: {
+            work_date: todayStr,
+            status: 'IZIN',
+            notes: cleanNotes
+          },
+          ipAddress
+        },
+        trx
+      );
+
+      return {
+        attendance,
+        confirmation: {
+          action: 'IZIN',
+          recorded_time: null,
+          recorded_date: formatIndonesianDate(now),
+          status: 'IZIN',
+          message: 'Status Izin hari ini berhasil dicatat.'
+        }
+      };
+    });
+  }
+
+  /**
+   * Admin Manual Create (Lupa absen / Izin)
+   */
+  static async createManual({ userId, adminId, workDate, status = 'HADIR', checkInTime, checkOutTime, notes, ipAddress = null }) {
     const user = await this.getTargetUser(userId);
 
     const existing = await AttendanceRepository.findByUserAndDate(user.id, workDate);
@@ -301,6 +374,40 @@ class AttendanceService {
       const err = new Error(`Data presensi untuk tanggal ${workDate} sudah ada. Silakan gunakan fitur Ubah/Koreksi.`);
       err.statusCode = 409;
       throw err;
+    }
+
+    if (status === 'IZIN') {
+      return db.transaction(async (trx) => {
+        const created = await AttendanceRepository.create(
+          {
+            user_id: user.id,
+            work_date: workDate,
+            check_in_at: null,
+            check_out_at: null,
+            status: 'IZIN',
+            late_minutes: 0,
+            overtime_minutes: 0,
+            notes: notes.trim(),
+            is_manual: true
+          },
+          trx
+        );
+
+        await AuditLogRepository.create(
+          {
+            userId: adminId,
+            action: 'MANUAL_CREATE',
+            entity: 'ATTENDANCE',
+            entityId: created.id,
+            oldValues: null,
+            newValues: created,
+            ipAddress
+          },
+          trx
+        );
+
+        return created;
+      });
     }
 
     const checkInDt = toAppDateTime(`${workDate}T${checkInTime}:00`);
@@ -354,12 +461,45 @@ class AttendanceService {
   /**
    * Admin Manual Update
    */
-  static async updateManual({ id, adminId, checkInTime, checkOutTime, notes, ipAddress = null }) {
+  static async updateManual({ id, adminId, status = 'HADIR', checkInTime, checkOutTime, notes, ipAddress = null }) {
     const existing = await AttendanceRepository.findById(id);
     if (!existing) {
       const err = new Error('Data presensi tidak ditemukan');
       err.statusCode = 404;
       throw err;
+    }
+
+    if (status === 'IZIN') {
+      return db.transaction(async (trx) => {
+        const updated = await AttendanceRepository.update(
+          id,
+          {
+            check_in_at: null,
+            check_out_at: null,
+            status: 'IZIN',
+            late_minutes: 0,
+            overtime_minutes: 0,
+            notes: notes.trim(),
+            is_manual: true
+          },
+          trx
+        );
+
+        await AuditLogRepository.create(
+          {
+            userId: adminId,
+            action: 'MANUAL_UPDATE',
+            entity: 'ATTENDANCE',
+            entityId: id,
+            oldValues: existing,
+            newValues: updated,
+            ipAddress
+          },
+          trx
+        );
+
+        return updated;
+      });
     }
 
     const workDateStr = formatDate(existing.work_date);

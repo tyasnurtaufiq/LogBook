@@ -48,6 +48,7 @@
           <option value="PULANG_CEPAT">Pulang Cepat</option>
           <option value="LEMBUR">Lembur</option>
           <option value="HARI_LIBUR">Hari Libur</option>
+          <option value="IZIN">Izin</option>
         </select>
       </div>
 
@@ -184,10 +185,17 @@
           <label class="block text-xs font-medium text-slate-400">Tanggal Kerja</label>
           <input :value="formatDateDisplay(form.work_date)" disabled class="w-full px-4 py-2.5 rounded-xl bg-white/[0.02] border border-slate-700/30 text-sm text-slate-400 cursor-not-allowed opacity-80" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="space-y-1.5">
+          <label class="block text-xs font-medium text-slate-400">Jenis Kehadiran</label>
+          <select v-model="form.status" class="w-full px-4 py-2.5 rounded-xl bg-white/[0.03] border border-slate-700/40 text-sm text-white [color-scheme:dark] focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/40 transition-all">
+            <option value="HADIR">Hadir (Normal / Koreksi Jam)</option>
+            <option value="IZIN">Izin (Tidak Berangkat)</option>
+          </select>
+        </div>
+        <div v-if="form.status !== 'IZIN'" class="grid grid-cols-2 gap-3">
           <div class="space-y-1.5">
             <label class="block text-xs font-medium text-slate-400">Jam Masuk</label>
-            <input v-model="form.check_in_time" type="time" required class="w-full px-4 py-2.5 rounded-xl bg-white/[0.03] border border-slate-700/40 text-sm text-white [color-scheme:dark] focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/40 transition-all" />
+            <input v-model="form.check_in_time" type="time" :required="form.status !== 'IZIN'" class="w-full px-4 py-2.5 rounded-xl bg-white/[0.03] border border-slate-700/40 text-sm text-white [color-scheme:dark] focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/40 transition-all" />
           </div>
           <div class="space-y-1.5">
             <label class="block text-xs font-medium text-slate-400">Jam Pulang</label>
@@ -196,7 +204,7 @@
         </div>
         <div class="space-y-1.5">
           <label class="block text-xs font-medium text-slate-400">Catatan / Alasan</label>
-          <textarea v-model="form.notes" rows="2" placeholder="Alasan koreksi manual..." class="w-full px-4 py-2.5 rounded-xl bg-white/[0.03] border border-slate-700/40 text-sm text-white placeholder-slate-600 resize-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/40 transition-all"></textarea>
+          <textarea v-model="form.notes" rows="2" required :placeholder="form.status === 'IZIN' ? 'Alasan izin (misal: Izin keperluan keluarga / sakit)...' : 'Alasan koreksi manual...'" class="w-full px-4 py-2.5 rounded-xl bg-white/[0.03] border border-slate-700/40 text-sm text-white placeholder-slate-600 resize-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/40 transition-all"></textarea>
         </div>
         <div class="flex justify-end gap-2.5 pt-2">
           <button type="button" @click="modalOpen = false" class="btn-ghost text-xs">Batal</button>
@@ -412,7 +420,7 @@ const onCustomDateChange = () => {
 };
 
 const form = reactive({
-  id: null, work_date: '', check_in_time: '07:30', check_out_time: '16:00', notes: ''
+  id: null, work_date: '', status: 'HADIR', check_in_time: '07:30', check_out_time: '16:00', notes: ''
 });
 
 let searchTimeout = null;
@@ -464,7 +472,7 @@ const resetFilters = () => {
 
 const openCreateModal = () => {
   isEditing.value = false;
-  Object.assign(form, { id: null, work_date: DateTime.now().setZone('Asia/Jakarta').toFormat('yyyy-MM-dd'), check_in_time: '07:30', check_out_time: '16:00', notes: '' });
+  Object.assign(form, { id: null, work_date: DateTime.now().setZone('Asia/Jakarta').toFormat('yyyy-MM-dd'), status: 'HADIR', check_in_time: '07:30', check_out_time: '16:00', notes: '' });
   modalOpen.value = true;
 };
 
@@ -472,7 +480,7 @@ const openEditModal = (item) => {
   isEditing.value = true;
   selectedItem.value = item;
   Object.assign(form, {
-    id: item.id, work_date: formatDateRaw(item.work_date),
+    id: item.id, work_date: formatDateRaw(item.work_date), status: item.status === 'IZIN' ? 'IZIN' : 'HADIR',
     check_in_time: item.check_in_at ? formatTime(item.check_in_at) : '07:30',
     check_out_time: item.check_out_at ? formatTime(item.check_out_at) : '',
     notes: item.notes ? item.notes.replace(/^\[Koreksi Manual\]\s*/, '') : ''
@@ -484,10 +492,10 @@ const saveAttendance = async () => {
   submitting.value = true;
   try {
     if (isEditing.value) {
-      await api.put(`/attendance/manual/${form.id}`, { check_in_time: form.check_in_time, check_out_time: form.check_out_time || null, notes: form.notes });
+      await api.put(`/attendance/manual/${form.id}`, { status: form.status, check_in_time: form.status === 'IZIN' ? null : form.check_in_time, check_out_time: form.status === 'IZIN' ? null : (form.check_out_time || null), notes: form.notes });
       toastStore.success('Koreksi berhasil disimpan!');
     } else {
-      await api.post('/attendance/manual', { work_date: form.work_date, check_in_time: form.check_in_time, check_out_time: form.check_out_time || null, notes: form.notes });
+      await api.post('/attendance/manual', { work_date: form.work_date, status: form.status, check_in_time: form.status === 'IZIN' ? null : form.check_in_time, check_out_time: form.status === 'IZIN' ? null : (form.check_out_time || null), notes: form.notes });
       toastStore.success('Presensi manual ditambahkan!');
     }
     modalOpen.value = false;
@@ -599,6 +607,7 @@ const formatStatusLabel = (status) => {
     case 'PULANG_CEPAT': return 'Pulang Cepat';
     case 'LEMBUR': return 'Lembur';
     case 'HARI_LIBUR': return 'Libur';
+    case 'IZIN': return 'Izin';
     default: return status || '—';
   }
 };
@@ -610,6 +619,7 @@ const getStatusBadgeClass = (status) => {
     case 'PULANG_CEPAT': return 'badge-pulang-cepat';
     case 'LEMBUR': return 'badge-lembur';
     case 'HARI_LIBUR': return 'badge-libur';
+    case 'IZIN': return 'badge-izin';
     default: return 'bg-slate-800/40 text-slate-400 border border-slate-700/30';
   }
 };

@@ -65,6 +65,21 @@ export const useAttendanceStore = defineStore('attendance', () => {
     }
   };
 
+  const markIzin = async ({ notes = null } = {}) => {
+    actionLoading.value = true;
+    try {
+      const res = await api.post('/attendance/izin', { notes });
+      lastConfirmation.value = res.data.data.confirmation;
+      await fetchOverview();
+      return { success: true, data: res.data.data };
+    } catch (err) {
+      const msg = err.response?.data?.message || 'Gagal mencatat status Izin';
+      return { success: false, message: msg };
+    } finally {
+      actionLoading.value = false;
+    }
+  };
+
   return {
     overview,
     loading,
@@ -73,6 +88,7 @@ export const useAttendanceStore = defineStore('attendance', () => {
     lastConfirmation,
     fetchOverview,
     checkIn,
-    checkOut
+    checkOut,
+    markIzin
   };
 });

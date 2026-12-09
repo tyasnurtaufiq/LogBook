@@ -72,6 +72,28 @@ class AttendanceController {
   }
 
   /**
+   * POST /api/attendance/izin
+   * Catat Izin Tidak Masuk Kerja
+   */
+  static async markIzin(req, res, next) {
+    try {
+      const { notes } = req.body;
+      const userId = req.user ? req.user.id : null;
+      const ipAddress = req.ip || req.connection.remoteAddress;
+
+      const result = await AttendanceService.markIzin({
+        userId,
+        notes,
+        ipAddress
+      });
+
+      return ApiResponse.success(res, result.confirmation.message, result);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
    * GET /api/attendance/list (Admin)
    * Server-side pagination, search, date range & status filter, sorting
    */
@@ -133,7 +155,7 @@ class AttendanceController {
    */
   static async createManual(req, res, next) {
     try {
-      const { work_date, check_in_time, check_out_time, notes } = req.body;
+      const { work_date, status, check_in_time, check_out_time, notes } = req.body;
       const adminId = req.user.id;
       const ipAddress = req.ip || req.connection.remoteAddress;
 
@@ -141,6 +163,7 @@ class AttendanceController {
         userId: adminId,
         adminId,
         workDate: work_date,
+        status,
         checkInTime: check_in_time,
         checkOutTime: check_out_time,
         notes,
@@ -159,13 +182,14 @@ class AttendanceController {
   static async updateManual(req, res, next) {
     try {
       const { id } = req.params;
-      const { check_in_time, check_out_time, notes } = req.body;
+      const { status, check_in_time, check_out_time, notes } = req.body;
       const adminId = req.user.id;
       const ipAddress = req.ip || req.connection.remoteAddress;
 
       const updated = await AttendanceService.updateManual({
         id: Number(id),
         adminId,
+        status,
         checkInTime: check_in_time,
         checkOutTime: check_out_time,
         notes,

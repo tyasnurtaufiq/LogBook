@@ -5,6 +5,7 @@ const validate = require('../middleware/validate.middleware');
 const {
   checkInSchema,
   checkOutSchema,
+  izinSchema,
   manualCreateSchema,
   manualUpdateSchema
 } = require('../validations/attendance.schema');
@@ -15,6 +16,7 @@ const { authenticate, requireAdmin } = require('../middleware/auth.middleware');
 router.get('/landing-overview', AttendanceController.getLandingOverview);
 router.post('/check-in', attendanceLimiter, validate(checkInSchema), AttendanceController.checkIn);
 router.post('/check-out', attendanceLimiter, validate(checkOutSchema), AttendanceController.checkOut);
+router.post('/izin', attendanceLimiter, validate(izinSchema), AttendanceController.markIzin);
 
 // Admin Dashboard protected routes
 router.get('/list', authenticate, requireAdmin, AttendanceController.getList);

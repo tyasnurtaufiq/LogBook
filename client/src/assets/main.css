@@ -142,6 +142,13 @@
     @apply bg-purple-50 text-purple-700 border-purple-300/80;
   }
 
+  .badge-izin {
+    @apply bg-sky-500/15 text-sky-400 border border-sky-500/20 font-semibold;
+  }
+  html:not(.dark) .badge-izin {
+    @apply bg-sky-50 text-sky-700 border-sky-300/80;
+  }
+
   /* Primary Button */
   .btn-primary {
     @apply px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl font-semibold text-xs sm:text-sm

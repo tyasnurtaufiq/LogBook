@@ -110,7 +110,7 @@ class AttendanceRepository {
 
     const attendances = await query.orderBy('work_date', 'asc');
 
-    const totalDaysPresent = attendances.length;
+    const totalDaysPresent = attendances.filter((att) => att.status !== 'IZIN').length;
     let totalLateCount = 0;
     let totalLateMinutes = 0;
     let totalOvertimeMinutes = 0;
