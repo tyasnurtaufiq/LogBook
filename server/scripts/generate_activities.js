@@ -499,14 +499,24 @@ async function run() {
     const template = ACTIVITY_TEMPLATES[templateIndex % ACTIVITY_TEMPLATES.length];
     templateIndex++;
 
-    // Jam kegiatan: biasanya mulai antara 08:30 - 09:30, durasi 1.5 - 2.5 jam
-    const startHour = randomInt(8, 9);
-    const startMinute = [0, 15, 30][randomInt(0, 2)];
-    const durationMinutes = [60, 75, 90, 105, 120][randomInt(0, 4)];
-
+    // Jam kegiatan: acak 08:00 - 16:00 dan tidak melewati jam pulang (check_out_at)
     const actDate = DateTime.fromISO(dateStr, { zone: ZONE });
-    const startDt = actDate.set({ hour: startHour, minute: startMinute });
-    const endDt = startDt.plus({ minutes: durationMinutes });
+    const minStart = att.check_in_at
+      ? Math.max(8 * 60, DateTime.fromJSDate(new Date(att.check_in_at)).setZone(ZONE).hour * 60 + DateTime.fromJSDate(new Date(att.check_in_at)).setZone(ZONE).minute + 5)
+      : 8 * 60;
+    const defaultEnd = actDate.weekday === 5 ? 14 * 60 + 30 : 16 * 60;
+    const maxEnd = att.check_out_at
+      ? Math.min(16 * 60, DateTime.fromJSDate(new Date(att.check_out_at)).setZone(ZONE).hour * 60 + DateTime.fromJSDate(new Date(att.check_out_at)).setZone(ZONE).minute)
+      : defaultEnd;
+    const durChoices = [45, 60, 75, 90, 105, 120];
+    const durationMinutes = Math.min(durChoices[randomInt(0, durChoices.length - 1)], Math.max(30, maxEnd - minStart));
+    const sMin = Math.ceil(minStart / 5);
+    const sMax = Math.max(sMin, Math.floor((maxEnd - durationMinutes) / 5));
+    const startMins = randomInt(sMin, sMax) * 5;
+    const endMins = Math.min(maxEnd, startMins + durationMinutes);
+
+    const startDt = actDate.set({ hour: Math.floor(startMins / 60), minute: startMins % 60, second: 0 });
+    const endDt = actDate.set({ hour: Math.floor(endMins / 60), minute: endMins % 60, second: 0 });
 
     const startTimeStr = startDt.toFormat('HH:mm');
     const endTimeStr = endDt.toFormat('HH:mm');

@@ -192,12 +192,22 @@ async function run() {
     const tpl = TEMPLATES[idx % TEMPLATES.length];
 
     const actDate = DateTime.fromISO(dateStr, { zone: ZONE });
-    const startHour = idx % 2 === 0 ? 8 : 9;
-    const startMin = [15, 30, 0][idx % 3];
-    const durationMins = [75, 90, 105, 120][idx % 4];
+    const minStart = att.check_in_at
+      ? Math.max(8 * 60, DateTime.fromJSDate(new Date(att.check_in_at)).setZone(ZONE).hour * 60 + DateTime.fromJSDate(new Date(att.check_in_at)).setZone(ZONE).minute + 5)
+      : 8 * 60;
+    const defaultEnd = actDate.weekday === 5 ? 14 * 60 + 30 : 16 * 60;
+    const maxEnd = att.check_out_at
+      ? Math.min(16 * 60, DateTime.fromJSDate(new Date(att.check_out_at)).setZone(ZONE).hour * 60 + DateTime.fromJSDate(new Date(att.check_out_at)).setZone(ZONE).minute)
+      : defaultEnd;
+    const durChoices = [45, 60, 75, 90, 105, 120];
+    const dur = Math.min(durChoices[Math.floor(Math.random() * durChoices.length)], Math.max(30, maxEnd - minStart));
+    const sMin = Math.ceil(minStart / 5);
+    const sMax = Math.max(sMin, Math.floor((maxEnd - dur) / 5));
+    const startMins = (Math.floor(Math.random() * (sMax - sMin + 1)) + sMin) * 5;
+    const endMins = Math.min(maxEnd, startMins + dur);
 
-    const startDt = actDate.set({ hour: startHour, minute: startMin, second: 0 });
-    const endDt = startDt.plus({ minutes: durationMins });
+    const startDt = actDate.set({ hour: Math.floor(startMins / 60), minute: startMins % 60, second: 0 });
+    const endDt = actDate.set({ hour: Math.floor(endMins / 60), minute: endMins % 60, second: 0 });
 
     return {
       user_id: user.id,
